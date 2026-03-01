@@ -1,0 +1,694 @@
+-- // KOMA HUB //
+-- // Brainrot Duels Script //
+-- // Blue & Black Theme //
+-- // loadstring(game:HttpGet("https://raw.githubusercontent.com/komartinka18-maker/komas-duel6/refs/heads/main/komas%20hub"))() //
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local HumanoidRootPart = Character:WaitForChild("HumanoidRootPart")
+local Humanoid = Character:WaitForChild("Humanoid")
+
+-- // Settings //
+local Settings = {
+    Steal = {
+        Enabled = false,
+        Radius = 20,
+        Duration = 0.3,
+    },
+    BatAimbot = {
+        Enabled = false,
+        Radius = 15,
+    },
+    SpeedBoost = {
+        Enabled = false,
+        NormalSpeed = 50,
+        CarrySpeed = 30,
+        AutoDisable = false, -- auto disable when carrying
+    },
+    LowGravity = {
+        Enabled = false,
+        Value = 50, -- percentage of normal gravity
+    },
+    Unwalk = {
+        Enabled = false,
+    },
+    AntiRagdoll = {
+        Enabled = false,
+    },
+    TPOnHit = {
+        Enabled = false,
+        Side = "Right",
+    },
+    Float = {
+        Enabled = false,
+        Height = 20,
+    },
+    Dodge = {
+        Enabled = false,
+        Height = 10,
+    },
+    SpinBar = {
+        Enabled = false,
+        Speed = 10,
+    },
+    BrainrotRemover = {
+        Enabled = false,
+    },
+    PlayerESP = {
+        Enabled = false,
+    },
+    -- Custom keybinds
+    Keybinds = {
+        ToggleGUI = Enum.KeyCode.RightShift,
+        SpeedBoost = Enum.KeyCode.Unknown,
+        Float = Enum.KeyCode.Unknown,
+        Steal = Enum.KeyCode.Unknown,
+    }
+}
+
+-- // UI //
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "KomaHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = game.CoreGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 430, 0, 600)
+MainFrame.Position = UDim2.new(0.5, -215, 0.5, -300)
+MainFrame.BackgroundColor3 = Color3.fromRGB(5, 5, 15)
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(30, 80, 200)
+MainStroke.Thickness = 1.5
+MainStroke.Parent = MainFrame
+
+local SnowCanvas = Instance.new("Frame")
+SnowCanvas.Size = UDim2.new(1, 0, 1, 0)
+SnowCanvas.BackgroundTransparency = 1
+SnowCanvas.ZIndex = 1
+SnowCanvas.Parent = MainFrame
+
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1, 0, 0, 48)
+TitleBar.BackgroundColor3 = Color3.fromRGB(8, 15, 40)
+TitleBar.BorderSizePixel = 0
+TitleBar.ZIndex = 5
+TitleBar.Parent = MainFrame
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 12)
+TitleCorner.Parent = TitleBar
+
+local TitleFix = Instance.new("Frame")
+TitleFix.Size = UDim2.new(1, 0, 0.5, 0)
+TitleFix.Position = UDim2.new(0, 0, 0.5, 0)
+TitleFix.BackgroundColor3 = Color3.fromRGB(8, 15, 40)
+TitleFix.BorderSizePixel = 0
+TitleFix.ZIndex = 5
+TitleFix.Parent = TitleBar
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Text = "❄ KOMA HUB ❄"
+TitleLabel.Size = UDim2.new(1, -80, 1, 0)
+TitleLabel.Position = UDim2.new(0, 15, 0, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.TextColor3 = Color3.fromRGB(100, 180, 255)
+TitleLabel.TextSize = 18
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.ZIndex = 6
+TitleLabel.Parent = TitleBar
+
+local SubLabel = Instance.new("TextLabel")
+SubLabel.Text = "Brainrot Duels"
+SubLabel.Size = UDim2.new(1, -60, 0, 16)
+SubLabel.Position = UDim2.new(0, 16, 0, 28)
+SubLabel.BackgroundTransparency = 1
+SubLabel.TextColor3 = Color3.fromRGB(50, 100, 200)
+SubLabel.TextSize = 11
+SubLabel.Font = Enum.Font.Gotham
+SubLabel.TextXAlignment = Enum.TextXAlignment.Left
+SubLabel.ZIndex = 6
+SubLabel.Parent = MainFrame
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Text = "✕"
+CloseBtn.Size = UDim2.new(0, 28, 0, 28)
+CloseBtn.Position = UDim2.new(1, -38, 0, 10)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(20, 30, 80)
+CloseBtn.TextColor3 = Color3.fromRGB(100, 160, 255)
+CloseBtn.TextSize = 14
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.BorderSizePixel = 0
+CloseBtn.ZIndex = 7
+CloseBtn.Parent = TitleBar
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 6)
+CloseBtn.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
+
+local MinBtn = Instance.new("TextButton")
+MinBtn.Text = "─"
+MinBtn.Size = UDim2.new(0, 28, 0, 28)
+MinBtn.Position = UDim2.new(1, -70, 0, 10)
+MinBtn.BackgroundColor3 = Color3.fromRGB(20, 30, 80)
+MinBtn.TextColor3 = Color3.fromRGB(100, 160, 255)
+MinBtn.TextSize = 14
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.BorderSizePixel = 0
+MinBtn.ZIndex = 7
+MinBtn.Parent = TitleBar
+Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(0, 6)
+local Minimized = false
+MinBtn.MouseButton1Click:Connect(function()
+    Minimized = not Minimized
+    MainFrame.Size = Minimized and UDim2.new(0, 430, 0, 48) or UDim2.new(0, 430, 0, 600)
+end)
+
+local ContentFrame = Instance.new("ScrollingFrame")
+ContentFrame.Size = UDim2.new(1, -10, 1, -60)
+ContentFrame.Position = UDim2.new(0, 5, 0, 55)
+ContentFrame.BackgroundTransparency = 1
+ContentFrame.BorderSizePixel = 0
+ContentFrame.ScrollBarThickness = 3
+ContentFrame.ScrollBarImageColor3 = Color3.fromRGB(30, 80, 200)
+ContentFrame.CanvasSize = UDim2.new(0, 0, 0, 1400)
+ContentFrame.ZIndex = 5
+ContentFrame.Parent = MainFrame
+
+local ListLayout = Instance.new("UIListLayout")
+ListLayout.Padding = UDim.new(0, 8)
+ListLayout.Parent = ContentFrame
+
+local Pad = Instance.new("UIPadding")
+Pad.PaddingLeft = UDim.new(0, 8)
+Pad.PaddingRight = UDim.new(0, 8)
+Pad.PaddingTop = UDim.new(0, 8)
+Pad.Parent = ContentFrame
+
+-- // Helper Functions //
+
+local function MakeFrame(parent, size, bg)
+    local f = Instance.new("Frame")
+    f.Size = size or UDim2.new(1,0,0,46)
+    f.BackgroundColor3 = bg or Color3.fromRGB(10,18,45)
+    f.BorderSizePixel = 0
+    f.ZIndex = 5
+    f.Parent = parent or ContentFrame
+    Instance.new("UICorner", f).CornerRadius = UDim.new(0,8)
+    local s = Instance.new("UIStroke", f)
+    s.Color = Color3.fromRGB(20,50,140)
+    s.Thickness = 1
+    return f
+end
+
+local function MakeLabel(parent, text, size, pos, color, textSize, font, xAlign)
+    local l = Instance.new("TextLabel")
+    l.Text = text
+    l.Size = size or UDim2.new(1,-10,1,0)
+    l.Position = pos or UDim2.new(0,14,0,0)
+    l.BackgroundTransparency = 1
+    l.TextColor3 = color or Color3.fromRGB(180,210,255)
+    l.TextSize = textSize or 13
+    l.Font = font or Enum.Font.Gotham
+    l.TextXAlignment = xAlign or Enum.TextXAlignment.Left
+    l.ZIndex = 6
+    l.Parent = parent
+    return l
+end
+
+local function CreateSection(title)
+    local Section = Instance.new("Frame")
+    Section.Size = UDim2.new(1,0,0,30)
+    Section.BackgroundTransparency = 1
+    Section.ZIndex = 5
+    Section.Parent = ContentFrame
+    local l1 = Instance.new("Frame") l1.Size = UDim2.new(0.4,0,0,1) l1.Position = UDim2.new(0,0,0.5,0) l1.BackgroundColor3 = Color3.fromRGB(25,60,150) l1.BorderSizePixel=0 l1.ZIndex=5 l1.Parent=Section
+    local l2 = Instance.new("Frame") l2.Size = UDim2.new(0.4,0,0,1) l2.Position = UDim2.new(0.6,0,0.5,0) l2.BackgroundColor3 = Color3.fromRGB(25,60,150) l2.BorderSizePixel=0 l2.ZIndex=5 l2.Parent=Section
+    local lbl = Instance.new("TextLabel") lbl.Text=title lbl.Size=UDim2.new(0.2,0,1,0) lbl.Position=UDim2.new(0.4,0,0,0) lbl.BackgroundTransparency=1 lbl.TextColor3=Color3.fromRGB(60,130,220) lbl.TextSize=11 lbl.Font=Enum.Font.GothamBold lbl.ZIndex=6 lbl.Parent=Section
+end
+
+local function CreateToggle(labelText, settingTable, settingKey, callback)
+    local f = MakeFrame()
+    MakeLabel(f, labelText, UDim2.new(1,-70,1,0))
+    local bg = Instance.new("Frame")
+    bg.Size = UDim2.new(0,44,0,24) bg.Position = UDim2.new(1,-56,0.5,-12)
+    bg.BackgroundColor3 = Color3.fromRGB(20,30,70) bg.BorderSizePixel=0 bg.ZIndex=6 bg.Parent=f
+    Instance.new("UICorner",bg).CornerRadius = UDim.new(1,0)
+    local dot = Instance.new("Frame")
+    dot.Size=UDim2.new(0,18,0,18) dot.Position=UDim2.new(0,3,0.5,-9)
+    dot.BackgroundColor3=Color3.fromRGB(60,100,180) dot.BorderSizePixel=0 dot.ZIndex=7 dot.Parent=bg
+    Instance.new("UICorner",dot).CornerRadius=UDim.new(1,0)
+    local function Update()
+        local on = settingTable[settingKey]
+        TweenService:Create(bg,TweenInfo.new(0.2),{BackgroundColor3=on and Color3.fromRGB(20,80,220) or Color3.fromRGB(20,30,70)}):Play()
+        TweenService:Create(dot,TweenInfo.new(0.2),{Position=on and UDim2.new(0,23,0.5,-9) or UDim2.new(0,3,0.5,-9),BackgroundColor3=on and Color3.fromRGB(120,180,255) or Color3.fromRGB(60,100,180)}):Play()
+    end
+    bg.InputBegan:Connect(function(i)
+        if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+            settingTable[settingKey]=not settingTable[settingKey] Update() if callback then callback(settingTable[settingKey]) end
+        end
+    end)
+    Update()
+end
+
+local function CreateSlider(labelText, min, max, default, step, callback)
+    local f = MakeFrame(ContentFrame, UDim2.new(1,0,0,60))
+    local lbl = MakeLabel(f, labelText..": "..tostring(default), UDim2.new(1,-10,0,24), UDim2.new(0,12,0,4))
+    local track = Instance.new("Frame")
+    track.Size=UDim2.new(1,-24,0,6) track.Position=UDim2.new(0,12,0,38)
+    track.BackgroundColor3=Color3.fromRGB(15,30,80) track.BorderSizePixel=0 track.ZIndex=6 track.Parent=f
+    Instance.new("UICorner",track).CornerRadius=UDim.new(1,0)
+    local fill = Instance.new("Frame")
+    fill.Size=UDim2.new((default-min)/(max-min),0,1,0) fill.BackgroundColor3=Color3.fromRGB(40,120,255) fill.BorderSizePixel=0 fill.ZIndex=7 fill.Parent=track
+    Instance.new("UICorner",fill).CornerRadius=UDim.new(1,0)
+    local knob = Instance.new("Frame")
+    knob.Size=UDim2.new(0,14,0,14) knob.Position=UDim2.new((default-min)/(max-min),-7,0.5,-7)
+    knob.BackgroundColor3=Color3.fromRGB(100,180,255) knob.BorderSizePixel=0 knob.ZIndex=8 knob.Parent=track
+    Instance.new("UICorner",knob).CornerRadius=UDim.new(1,0)
+    local dragging=false
+    local function Update(x)
+        local ratio=math.clamp((x-track.AbsolutePosition.X)/track.AbsoluteSize.X,0,1)
+        local v=math.floor(math.clamp(math.round((min+(max-min)*ratio)/step)*step,min,max)*10+0.5)/10
+        fill.Size=UDim2.new(ratio,0,1,0) knob.Position=UDim2.new(ratio,-7,0.5,-7)
+        lbl.Text=labelText..": "..tostring(v) if callback then callback(v) end
+    end
+    track.InputBegan:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dragging=true Update(i.Position.X) end end)
+    UserInputService.InputChanged:Connect(function(i) if dragging and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then Update(i.Position.X) end end)
+    UserInputService.InputEnded:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dragging=false end end)
+end
+
+-- Keybind button creator
+local bindingTarget = nil
+local function CreateKeybind(labelText, keybindKey)
+    local f = MakeFrame()
+    MakeLabel(f, labelText, UDim2.new(0.55,0,1,0))
+    local btn = Instance.new("TextButton")
+    btn.Size=UDim2.new(0,110,0,28) btn.Position=UDim2.new(1,-118,0.5,-14)
+    btn.BackgroundColor3=Color3.fromRGB(15,35,90) btn.TextColor3=Color3.fromRGB(100,160,255)
+    btn.TextSize=11 btn.Font=Enum.Font.GothamBold btn.BorderSizePixel=0 btn.ZIndex=6 btn.Parent=f
+    Instance.new("UICorner",btn).CornerRadius=UDim.new(0,6)
+    local current = Settings.Keybinds[keybindKey]
+    btn.Text = current == Enum.KeyCode.Unknown and "[ NONE ]" or "[ "..current.Name.." ]"
+    btn.MouseButton1Click:Connect(function()
+        bindingTarget = keybindKey
+        btn.Text = "[ PRESS KEY ]"
+        btn.BackgroundColor3 = Color3.fromRGB(20,80,220)
+    end)
+    -- Listen for key press when binding
+    UserInputService.InputBegan:Connect(function(input, gpe)
+        if bindingTarget == keybindKey and input.UserInputType == Enum.UserInputType.Keyboard then
+            Settings.Keybinds[keybindKey] = input.KeyCode
+            btn.Text = "[ "..input.KeyCode.Name.." ]"
+            btn.BackgroundColor3 = Color3.fromRGB(15,35,90)
+            bindingTarget = nil
+        end
+    end)
+    return btn
+end
+
+-- // BUILD UI //
+
+CreateSection("STEAL")
+CreateToggle("Auto Steal", Settings.Steal, "Enabled", function(v) end)
+CreateSlider("Steal Radius", 5, 100, Settings.Steal.Radius, 1, function(v) Settings.Steal.Radius=v end)
+CreateSlider("Steal Duration", 0.1, 16, Settings.Steal.Duration, 0.1, function(v) Settings.Steal.Duration=v end)
+
+CreateSection("SPEED BOOST")
+CreateToggle("Speed Boost", Settings.SpeedBoost, "Enabled", function(v)
+    if v then Humanoid.WalkSpeed = Settings.SpeedBoost.NormalSpeed
+    else Humanoid.WalkSpeed = 16 end
+end)
+CreateSlider("Normal Speed", 16, 300, Settings.SpeedBoost.NormalSpeed, 1, function(v)
+    Settings.SpeedBoost.NormalSpeed = v
+    if Settings.SpeedBoost.Enabled then Humanoid.WalkSpeed = v end
+end)
+CreateSlider("Carry Speed", 16, 300, Settings.SpeedBoost.CarrySpeed, 1, function(v)
+    Settings.SpeedBoost.CarrySpeed = v
+end)
+CreateToggle("Auto Disable (on carry)", Settings.SpeedBoost, "AutoDisable", function(v) end)
+
+CreateSection("LOW GRAVITY")
+CreateToggle("Low Gravity", Settings.LowGravity, "Enabled", function(v)
+    workspace.Gravity = v and (196.2 * (Settings.LowGravity.Value / 100)) or 196.2
+end)
+CreateSlider("Gravity %", 5, 100, Settings.LowGravity.Value, 1, function(v)
+    Settings.LowGravity.Value = v
+    if Settings.LowGravity.Enabled then workspace.Gravity = 196.2 * (v / 100) end
+end)
+
+CreateSection("COMBAT")
+CreateToggle("Bat Aimbot", Settings.BatAimbot, "Enabled", function(v) end)
+CreateSlider("Aimbot Radius", 5, 60, Settings.BatAimbot.Radius, 1, function(v) Settings.BatAimbot.Radius=v end)
+CreateToggle("Spin Bar", Settings.SpinBar, "Enabled", function(v) end)
+CreateSlider("Spin Speed", 1, 50, Settings.SpinBar.Speed, 1, function(v) Settings.SpinBar.Speed=v end)
+
+CreateSection("DEFENSE")
+CreateToggle("Anti Ragdoll", Settings.AntiRagdoll, "Enabled", function(v) end)
+CreateToggle("TP on Hit", Settings.TPOnHit, "Enabled", function(v) end)
+
+local SideFrame = MakeFrame()
+MakeLabel(SideFrame, "TP Side: RIGHT", UDim2.new(0.55,0,1,0), UDim2.new(0,14,0,0), nil, 13)
+local SideLbl = SideFrame:FindFirstChildOfClass("TextLabel")
+local LeftBtn = Instance.new("TextButton")
+LeftBtn.Text="LEFT" LeftBtn.Size=UDim2.new(0,60,0,28) LeftBtn.Position=UDim2.new(1,-130,0.5,-14)
+LeftBtn.BackgroundColor3=Color3.fromRGB(15,35,90) LeftBtn.TextColor3=Color3.fromRGB(100,160,255) LeftBtn.TextSize=12
+LeftBtn.Font=Enum.Font.GothamBold LeftBtn.BorderSizePixel=0 LeftBtn.ZIndex=6 LeftBtn.Parent=SideFrame
+Instance.new("UICorner",LeftBtn).CornerRadius=UDim.new(0,6)
+local RightBtn = Instance.new("TextButton")
+RightBtn.Text="RIGHT" RightBtn.Size=UDim2.new(0,60,0,28) RightBtn.Position=UDim2.new(1,-64,0.5,-14)
+RightBtn.BackgroundColor3=Color3.fromRGB(20,80,220) RightBtn.TextColor3=Color3.fromRGB(200,230,255) RightBtn.TextSize=12
+RightBtn.Font=Enum.Font.GothamBold RightBtn.BorderSizePixel=0 RightBtn.ZIndex=6 RightBtn.Parent=SideFrame
+Instance.new("UICorner",RightBtn).CornerRadius=UDim.new(0,6)
+LeftBtn.MouseButton1Click:Connect(function() Settings.TPOnHit.Side="Left" SideLbl.Text="TP Side: LEFT" LeftBtn.BackgroundColor3=Color3.fromRGB(20,80,220) RightBtn.BackgroundColor3=Color3.fromRGB(15,35,90) end)
+RightBtn.MouseButton1Click:Connect(function() Settings.TPOnHit.Side="Right" SideLbl.Text="TP Side: RIGHT" RightBtn.BackgroundColor3=Color3.fromRGB(20,80,220) LeftBtn.BackgroundColor3=Color3.fromRGB(15,35,90) end)
+
+CreateSection("FLOAT / DODGE")
+CreateToggle("Float", Settings.Float, "Enabled", function(v)
+    if not v then
+        local char=LocalPlayer.Character
+        if char then local hrp=char:FindFirstChild("HumanoidRootPart") if hrp then local bp=hrp:FindFirstChild("KomaFloat") if bp then bp:Destroy() end end end
+    end
+end)
+CreateSlider("Float Height", 1, 100, Settings.Float.Height, 1, function(v) Settings.Float.Height=v end)
+CreateToggle("Dodge", Settings.Dodge, "Enabled", function(v) end)
+CreateSlider("Dodge Height", 1, 50, Settings.Dodge.Height, 1, function(v) Settings.Dodge.Height=v end)
+
+CreateSection("MOVEMENT")
+CreateToggle("Unwalk", Settings.Unwalk, "Enabled", function(v)
+    Humanoid.WalkSpeed = v and 0 or (Settings.SpeedBoost.Enabled and Settings.SpeedBoost.NormalSpeed or 16)
+end)
+
+CreateSection("MISC")
+CreateToggle("Brainrot Remover", Settings.BrainrotRemover, "Enabled", function(v)
+    if v then
+        for _, obj in ipairs(workspace:GetDescendants()) do
+            local n=obj.Name:lower()
+            if n:find("brainrot") or n:find("collectible") or n:find("pickup") then pcall(function() obj:Destroy() end) end
+        end
+    end
+end)
+
+CreateSection("ESP")
+CreateToggle("Player ESP", Settings.PlayerESP, "Enabled", function(v)
+    if not v then
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p~=LocalPlayer and p.Character then
+                local h=p.Character:FindFirstChild("KomaESP") if h then h:Destroy() end
+                local bb=p.Character:FindFirstChild("KomaESPBB") if bb then bb:Destroy() end
+            end
+        end
+    end
+end)
+
+CreateSection("KEYBINDS")
+CreateKeybind("Toggle GUI", "ToggleGUI")
+CreateKeybind("Speed Boost", "SpeedBoost")
+CreateKeybind("Float", "Float")
+CreateKeybind("Auto Steal", "Steal")
+
+-- // Draggable //
+local draggingUI, dragStart, startPos = false, nil, nil
+TitleBar.InputBegan:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 then draggingUI=true dragStart=i.Position startPos=MainFrame.Position end end)
+UserInputService.InputChanged:Connect(function(i) if draggingUI and i.UserInputType==Enum.UserInputType.MouseMovement then local d=i.Position-dragStart MainFrame.Position=UDim2.new(startPos.X.Scale,startPos.X.Offset+d.X,startPos.Y.Scale,startPos.Y.Offset+d.Y) end end)
+UserInputService.InputEnded:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 then draggingUI=false end end)
+
+-- // Snow //
+local snowflakes = {}
+for i = 1, 35 do
+    local flake = Instance.new("Frame")
+    flake.Size=UDim2.new(0,math.random(2,5),0,math.random(2,5))
+    flake.Position=UDim2.new(math.random(),0,math.random(),0)
+    flake.BackgroundColor3=math.random()>0.5 and Color3.fromRGB(80,140,255) or Color3.fromRGB(200,220,255)
+    flake.BackgroundTransparency=math.random(0,4)*0.15
+    flake.BorderSizePixel=0 flake.ZIndex=2 flake.Parent=SnowCanvas
+    Instance.new("UICorner",flake).CornerRadius=UDim.new(1,0)
+    snowflakes[i]={frame=flake,x=math.random(),y=math.random(),speed=math.random(5,20)/1000,drift=(math.random()-0.5)*0.001}
+end
+RunService.Heartbeat:Connect(function()
+    for _,s in ipairs(snowflakes) do
+        s.y+=s.speed s.x+=s.drift
+        if s.y>1 then s.y=-0.02 s.x=math.random() end
+        if s.x<0 then s.x=1 end if s.x>1 then s.x=0 end
+        s.frame.Position=UDim2.new(s.x,0,s.y,0)
+    end
+end)
+
+-- // Core Logic //
+
+-- Auto Steal
+task.spawn(function()
+    while true do
+        task.wait(Settings.Steal.Duration)
+        if Settings.Steal.Enabled then
+            Character=LocalPlayer.Character
+            if not Character then continue end
+            HumanoidRootPart=Character:FindFirstChild("HumanoidRootPart")
+            if not HumanoidRootPart then continue end
+            for _,obj in ipairs(workspace:GetDescendants()) do
+                if obj:IsA("BasePart") or obj:IsA("Model") then
+                    local p
+                    if obj:IsA("BasePart") then p=obj.Position
+                    elseif obj:IsA("Model") and obj.PrimaryPart then p=obj.PrimaryPart.Position end
+                    if p and (HumanoidRootPart.Position-p).Magnitude<=Settings.Steal.Radius then
+                        HumanoidRootPart.CFrame=CFrame.new(p) task.wait(0.05)
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- Bat Aimbot
+task.spawn(function()
+    while true do
+        task.wait(0.1)
+        if Settings.BatAimbot.Enabled then
+            Character=LocalPlayer.Character
+            if not Character then continue end
+            HumanoidRootPart=Character:FindFirstChild("HumanoidRootPart")
+            if not HumanoidRootPart then continue end
+            local nearest,nearestDist=nil,Settings.BatAimbot.Radius
+            for _,p in ipairs(Players:GetPlayers()) do
+                if p~=LocalPlayer and p.Character then
+                    local hrp=p.Character:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        local d=(HumanoidRootPart.Position-hrp.Position).Magnitude
+                        if d<nearestDist then nearestDist=d nearest=hrp end
+                    end
+                end
+            end
+            if nearest then HumanoidRootPart.CFrame=CFrame.lookAt(HumanoidRootPart.Position,nearest.Position) end
+        end
+    end
+end)
+
+-- Spin Bar
+task.spawn(function()
+    while true do
+        task.wait(0.03)
+        if Settings.SpinBar.Enabled then
+            Character=LocalPlayer.Character
+            if not Character then continue end
+            HumanoidRootPart=Character:FindFirstChild("HumanoidRootPart")
+            if not HumanoidRootPart then continue end
+            HumanoidRootPart.CFrame = HumanoidRootPart.CFrame * CFrame.Angles(0, math.rad(Settings.SpinBar.Speed), 0)
+        end
+    end
+end)
+
+-- Float (proper smooth float using BodyPosition)
+task.spawn(function()
+    while true do
+        task.wait(0.05)
+        local char=LocalPlayer.Character
+        if not char then continue end
+        local hrp=char:FindFirstChild("HumanoidRootPart")
+        if not hrp then continue end
+        if Settings.Float.Enabled then
+            local bp=hrp:FindFirstChild("KomaFloat")
+            if not bp then
+                bp=Instance.new("BodyPosition")
+                bp.Name="KomaFloat"
+                bp.MaxForce=Vector3.new(0,math.huge,0)
+                bp.P=12000 bp.D=1500
+                bp.Parent=hrp
+            end
+            -- Smoothly hover at target height above ground
+            local ray = workspace:Raycast(hrp.Position, Vector3.new(0,-500,0))
+            local groundY = ray and ray.Position.Y or (hrp.Position.Y - 3)
+            bp.Position=Vector3.new(hrp.Position.X, groundY + Settings.Float.Height, hrp.Position.Z)
+        else
+            local bp=hrp:FindFirstChild("KomaFloat") if bp then bp:Destroy() end
+        end
+    end
+end)
+
+-- Dodge (launches you upward when enabled + you move)
+task.spawn(function()
+    local lastPos = nil
+    while true do
+        task.wait(0.05)
+        if Settings.Dodge.Enabled then
+            local char=LocalPlayer.Character
+            if not char then continue end
+            local hrp=char:FindFirstChild("HumanoidRootPart")
+            local hum=char:FindFirstChildOfClass("Humanoid")
+            if not hrp or not hum then continue end
+            local currentPos=hrp.Position
+            if lastPos then
+                local moved=(currentPos-lastPos).Magnitude
+                if moved > 0.5 then
+                    -- Apply upward boost
+                    local bv=hrp:FindFirstChild("KomaDodge")
+                    if not bv then
+                        bv=Instance.new("BodyVelocity")
+                        bv.Name="KomaDodge"
+                        bv.MaxForce=Vector3.new(0,math.huge,0)
+                        bv.Parent=hrp
+                    end
+                    bv.Velocity=Vector3.new(0, Settings.Dodge.Height * 3, 0)
+                    task.delay(0.15, function() if bv and bv.Parent then bv:Destroy() end end)
+                end
+            end
+            lastPos=currentPos
+        end
+    end
+end)
+
+-- Brainrot Remover watcher
+workspace.DescendantAdded:Connect(function(obj)
+    if Settings.BrainrotRemover.Enabled then
+        local n=obj.Name:lower()
+        if n:find("brainrot") or n:find("collectible") or n:find("pickup") then pcall(function() obj:Destroy() end) end
+    end
+end)
+
+-- Player ESP
+local function AddESP(player)
+    if not player.Character then return end
+    local char=player.Character
+    if not char:FindFirstChild("KomaESP") then
+        local h=Instance.new("Highlight")
+        h.Name="KomaESP" h.FillColor=Color3.fromRGB(40,120,255) h.OutlineColor=Color3.fromRGB(200,230,255)
+        h.FillTransparency=0.5 h.OutlineTransparency=0 h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop h.Parent=char
+    end
+    local hrp=char:FindFirstChild("HumanoidRootPart")
+    if hrp and not char:FindFirstChild("KomaESPBB") then
+        local bb=Instance.new("BillboardGui") bb.Name="KomaESPBB" bb.Size=UDim2.new(0,100,0,30)
+        bb.StudsOffset=Vector3.new(0,3,0) bb.AlwaysOnTop=true bb.Parent=hrp
+        local lbl=Instance.new("TextLabel") lbl.Size=UDim2.new(1,0,1,0) lbl.BackgroundTransparency=1
+        lbl.Text=player.Name lbl.TextColor3=Color3.fromRGB(100,180,255) lbl.TextSize=14
+        lbl.Font=Enum.Font.GothamBold lbl.TextStrokeTransparency=0 lbl.TextStrokeColor3=Color3.fromRGB(0,0,0) lbl.Parent=bb
+    end
+end
+local function RemoveESP(player)
+    if player.Character then
+        local h=player.Character:FindFirstChild("KomaESP") if h then h:Destroy() end
+        local bb=player.Character:FindFirstChild("KomaESPBB") if bb then bb:Destroy() end
+    end
+end
+task.spawn(function()
+    while true do
+        task.wait(0.5)
+        for _,p in ipairs(Players:GetPlayers()) do
+            if p~=LocalPlayer then
+                if Settings.PlayerESP.Enabled then if p.Character then AddESP(p) end
+                else RemoveESP(p) end
+            end
+        end
+    end
+end)
+Players.PlayerAdded:Connect(function(p) p.CharacterAdded:Connect(function() task.wait(1) if Settings.PlayerESP.Enabled then AddESP(p) end end) end)
+
+-- Anti Ragdoll + TP on Hit
+local function GetEnemyBase(side)
+    local map=workspace:FindFirstChild("Map") or workspace:FindFirstChild("Arena") or workspace
+    local bases={}
+    for _,obj in ipairs(map:GetChildren()) do
+        local n=obj.Name:lower()
+        if n:find("base") or n:find("spawn") or n:find("team") then table.insert(bases,obj) end
+    end
+    if #bases>=2 then
+        table.sort(bases,function(a,b)
+            local ax=a:IsA("Model") and a.PrimaryPart and a.PrimaryPart.Position.X or 0
+            local bx=b:IsA("Model") and b.PrimaryPart and b.PrimaryPart.Position.X or 0
+            return ax<bx
+        end)
+        local base=bases[side=="Left" and 1 or 2]
+        if base and base:IsA("Model") and base.PrimaryPart then return base.PrimaryPart.Position end
+    end
+    return side=="Left" and Vector3.new(-80,HumanoidRootPart.Position.Y,HumanoidRootPart.Position.Z)
+        or Vector3.new(80,HumanoidRootPart.Position.Y,HumanoidRootPart.Position.Z)
+end
+
+local function WatchForRagdoll(char)
+    if not char then return end
+    char.DescendantAdded:Connect(function(obj)
+        if Settings.AntiRagdoll.Enabled then
+            if obj:IsA("BallSocketConstraint") or obj:IsA("HingeConstraint") then task.wait() obj.Enabled=false end
+        end
+    end)
+    task.spawn(function()
+        while char and char.Parent do
+            task.wait(0.1)
+            if Settings.AntiRagdoll.Enabled then
+                for _,obj in ipairs(char:GetDescendants()) do
+                    if obj:IsA("BallSocketConstraint") or obj:IsA("HingeConstraint") then obj.Enabled=false end
+                    if obj:IsA("Motor6D") then obj.Enabled=true end
+                end
+                local hum=char:FindFirstChildOfClass("Humanoid")
+                if hum and hum:GetState()==Enum.HumanoidStateType.Physics then
+                    hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+                    if Settings.TPOnHit.Enabled then
+                        local hrp=char:FindFirstChild("HumanoidRootPart")
+                        if hrp then hrp.CFrame=CFrame.new(GetEnemyBase(Settings.TPOnHit.Side)+Vector3.new(0,3,0)) end
+                    end
+                end
+            end
+        end
+    end)
+end
+
+-- Character respawn handler
+LocalPlayer.CharacterAdded:Connect(function(char)
+    Character=char
+    Humanoid=char:WaitForChild("Humanoid")
+    HumanoidRootPart=char:WaitForChild("HumanoidRootPart")
+    if Settings.SpeedBoost.Enabled then Humanoid.WalkSpeed=Settings.SpeedBoost.NormalSpeed end
+    if Settings.Unwalk.Enabled then Humanoid.WalkSpeed=0 end
+    if Settings.LowGravity.Enabled then workspace.Gravity=196.2*(Settings.LowGravity.Value/100) end
+    WatchForRagdoll(char)
+end)
+
+WatchForRagdoll(Character)
+
+-- Global keybind handler
+UserInputService.InputBegan:Connect(function(input, gpe)
+    if gpe or bindingTarget then return end
+    if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+    local k = input.KeyCode
+    if k == Settings.Keybinds.ToggleGUI then
+        MainFrame.Visible = not MainFrame.Visible
+    elseif k == Settings.Keybinds.SpeedBoost and k ~= Enum.KeyCode.Unknown then
+        Settings.SpeedBoost.Enabled = not Settings.SpeedBoost.Enabled
+        Humanoid.WalkSpeed = Settings.SpeedBoost.Enabled and Settings.SpeedBoost.NormalSpeed or 16
+    elseif k == Settings.Keybinds.Float and k ~= Enum.KeyCode.Unknown then
+        Settings.Float.Enabled = not Settings.Float.Enabled
+    elseif k == Settings.Keybinds.Steal and k ~= Enum.KeyCode.Unknown then
+        Settings.Steal.Enabled = not Settings.Steal.Enabled
+    end
+end)
+
+print("[KOMA HUB] Loaded | RightShift to toggle")
